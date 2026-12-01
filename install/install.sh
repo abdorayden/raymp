@@ -99,6 +99,7 @@ then
 	rm "$LUA_LIB/virtualterminalrmp.so"
 	rm "$LUA_LIB/uv.so"
 	rm "$LUA_LIB/lqueue.so"
+	rm "$LUA_LIB/colors.so"
 
 	rm "$LUA_SHARE/promises.lua"
 	rm "$LUA_SHARE/future.lua"
@@ -187,9 +188,13 @@ then
 		$FLAGS\
 		-o ../src/engine/core/lib/lqueue.so ../src/engine/core/src/lqueue.c \
 		$INCLUDE_PATH	\
-		$LIBUV_CFLAGS \
 		$LIB_PATH \
-		$LIBUV_PATH
+
+	$CC \
+		$FLAGS\
+		-o ../src/engine/core/lib/colors.so ../src/engine/core/src/colors.c \
+		$INCLUDE_PATH	\
+		$LIB_PATH \
 
 	$CC \
 		-Wall \
@@ -220,6 +225,7 @@ then
 	cp ../src/engine/core/lib/virtualterminalrmp.so $LUA_LIB
 	cp ../src/engine/core/lib/uv.so $LUA_LIB
 	cp ../src/engine/core/lib/lqueue.so $LUA_LIB
+	cp ../src/engine/core/lib/colors.so $LUA_LIB
 
 	# install the local plugins and themes if the configuration dir not found on home dir
 	cp -r ../src/engine/builtin/ $LUA_SHARE

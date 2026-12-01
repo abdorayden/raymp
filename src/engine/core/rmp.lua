@@ -356,6 +356,8 @@ RMP.TextStyle = {
     Regular             = "\27[0m"
 }
 
+local colors = require("rmp.colors")
+
 -- colors
 
 --- @type string
@@ -371,26 +373,7 @@ RMP.BG        = "48"
 --- @param hex string|table|number
 --- @param fg_or_bg string|nil
 --- @return string|nil
-function RMP.colorFromHex(hex, fg_or_bg)
-    local fb = fg_or_bg or RMP.FG
-    if type(hex) == "string" then
-        if hex:sub(1, 1) == "#" then
-            hex = hex:sub(2)
-        end
-        local r, g, b = tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)
-        return string.format("\27[%s;2;%d;%d;%dm", fb, r, g, b)
-    elseif type(hex) == "number" then
-        local r = math.floor(hex / 65536) % 256
-        local g = math.floor(hex / 256) % 256
-        local b = hex % 256
-        return string.format("\27[%s;2;%d;%d;%dm", fb, r, g, b)
-    elseif type(hex) == "table" and #hex == 3 then
-        return string.format("\27[%s;2;%d;%d;%dm", fb, hex.r or hex[1] or 0, hex.g or hex[2] or 0,
-            hex.b or hex[3] or 0
-        )
-    end
-    return nil
-end
+RMP.colorFromHex = colors.colorFromHex
 
 --- colorFromHex(addHexColors("#ff00ff" , "#001818"))
 --- @param hex1 string
