@@ -28,6 +28,8 @@ UTIL = {}
 
 local OOP = require("rmp.oop")
 
+local lqueue = require("rmp.lqueue")
+
 UTIL.QueueAndStackable = OOP.interface(
     "QueueAndStackable",
     "push", "pop",
@@ -139,50 +141,30 @@ end
 UTIL.Queue = OOP.class("Queue", nil, UTIL.QueueAndStackable)
 do
     function UTIL.Queue:constructor(staticSize)
-        self.staticSize = staticSize
-        self.static = staticSize ~= nil
-        self.queue = {}
-        self.readIndex = 0  -- Points to the next item to read
-        self.writeIndex = 0 -- Points to the next position to write
+        self.q = lqueue.new(staticSize)
         return self
     end
 
     function UTIL.Queue:clear()
-        self.queue = {}
-        self.readIndex = 0  -- Points to the next item to read
-        self.writeIndex = 0 -- Points to the next position to write
+        self.q:clear()
+        return self
     end
 
     function UTIL.Queue:push(data)
-        if self.static then
-            if self.writeIndex < self.staticSize then
-                self.writeIndex = self.writeIndex + 1
-                self.queue[self.writeIndex] = data
-            end
-        else
-            self.writeIndex = self.writeIndex + 1
-            self.queue[self.writeIndex] = data
-        end
+        self.q:push(data)
         return self
     end
 
     function UTIL.Queue:pop()
-        if self.readIndex < self.writeIndex then
-            self.readIndex = self.readIndex + 1
-            return self.queue[self.readIndex]
-        end
-        return nil
+        return self.q:pop()
     end
 
     function UTIL.Queue:peek()
-        if self.readIndex < self.writeIndex then
-            return self.queue[self.readIndex + 1]
-        end
-        return nil
+        return self.q:peek()
     end
 
     function UTIL.Queue:isEmpty()
-        return self.readIndex >= self.writeIndex
+        return self.q:isEmpty()
     end
 end
 
