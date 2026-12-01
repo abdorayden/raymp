@@ -141,6 +141,15 @@ end
 UTIL.Queue = OOP.class("Queue", nil, UTIL.QueueAndStackable)
 do
     function UTIL.Queue:constructor(staticSize)
+        if staticSize ~= nil then
+            assert(type(staticSize) == "number", "queue capacity must be an integer")
+            staticSize = math.tointeger(staticSize)
+            assert(staticSize ~= nil, "queue capacity must be an integer")
+            if staticSize < 1 then
+                staticSize = 1
+            end
+        end
+
         self.q = lqueue.new(staticSize)
         return self
     end
