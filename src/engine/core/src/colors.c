@@ -28,9 +28,9 @@
 #include <string.h>
 #include <math.h>
 
-#include "simply.h"
 #include "../../lua/include/lua.h"
 #include "../../lua/include/lauxlib.h"
+#include "simply.h"
 
 #define ANSI_BUF 48   /* enough for ESC [ 48 ; 2 ; three signed ints ; m */
 
@@ -121,7 +121,6 @@ static int l_colorFromHex(lua_State *L)
     size_t fblen = 2;
     int pushed_fb = 0;
 
-    /* ---------- foreground/background selector ---------- */
     if (!lua_isnoneornil(L, 2) &&
         !(lua_isboolean(L, 2) && !lua_toboolean(L, 2)))
     {
@@ -129,7 +128,6 @@ static int l_colorFromHex(lua_State *L)
         pushed_fb = 1;
     }
 
-    /* Only support RGB foreground/background */
     if (!((fblen == 2 && memcmp(fb, "38", 2) == 0) ||
           (fblen == 2 && memcmp(fb, "48", 2) == 0)))
     {
@@ -143,7 +141,6 @@ static int l_colorFromHex(lua_State *L)
     int r = 0, g = 0, b = 0;
     int valid = 0;
 
-    /* ---------- HEX string ---------- */
     if (lua_type(L, 1) == LUA_TSTRING)
     {
         size_t len;
@@ -160,7 +157,6 @@ static int l_colorFromHex(lua_State *L)
         }
     }
 
-    /* ---------- packed RGB number ---------- */
     else if (lua_type(L, 1) == LUA_TNUMBER)
     {
         lua_Number h = lua_tonumber(L, 1);
@@ -177,7 +173,6 @@ static int l_colorFromHex(lua_State *L)
         }
     }
 
-    /* ---------- RGB table ---------- */
     else if (lua_type(L, 1) == LUA_TTABLE && lua_rawlen(L, 1) == 3)
     {
         /* Red */
@@ -213,7 +208,6 @@ static int l_colorFromHex(lua_State *L)
         valid = 1;
     }
 
-    /* Remove temporary fb string from stack */
     if (pushed_fb)
         lua_pop(L, 1);
 
@@ -223,17 +217,72 @@ static int l_colorFromHex(lua_State *L)
         return 1;
     }
 
-    /* ---------- Generate ANSI sequence ---------- */
     char buf[ANSI_BUF];
     size_t n = build_ansi(buf, fb, r, g, b);
     lua_pushlstring(L, buf, n);
     return 1;
 }
 
-/* ---------- registration ---------- */
+ALWAYS_INT l_colorFromHsv(STATE) {
+    const char *fb = "38";
+
+    int h = (int)luaL_checkinteger(L, 1);
+    int s = (int)luaL_checkinteger(L, 2);
+    int v = (int)luaL_checkinteger(L, 3);
+    fb = luaL_optstring(L, 4, fb);
+
+    int h_deg = h % 360;
+    float s_norm = (float)s / 100;
+    float v_norm = (float)v / 100;
+
+    float c = v_norm * s_norm;
+    int x = c * (1 - abs((h_deg / 60) % 2 - 1));
+    float m = v_norm - c;
+
+    float r1, g1, b1;
+
+    if (h_deg < 60 ) {
+        r1 = c;
+        g1 = x;
+        b1 = 0.0f;
+    }else if (h_deg < 120) {
+        r1 = x;
+        g1 = c;
+        b1 = 0.0f;
+    }else if (h_deg < 180) {
+        r1 = 0.0f;
+        g1 = c;
+        b1 = x;
+    }else if (h_deg < 240) {
+        r1 = 0.0f;
+        g1 = x;
+        b1 = c;
+    }else if (h_deg < 300) {
+        r1 = x;
+        g1 = 0.0f;
+        b1 = c;
+    }else {
+        r1 = c;
+        g1 = 0.0f;
+        b1 = x;
+    }
+
+    int r,g,b;
+
+    r = (int)fmax(0, fmin(255, floor((r1 + m) * 255 + 0.5)));
+    g = (int)fmax(0, fmin(255, floor((g1 + m) * 255 + 0.5)));
+    b = (int)fmax(0, fmin(255, floor((b1 + m) * 255 + 0.5)));
+
+    lua_pushfstring(L, "#%02x%02x%02x", r, g, b);
+    lua_pushstring(L, fb);
+
+    return l_colorFromHex(L);
+}
+
 int luaopen_rmp_colors(lua_State *L) {
     static const luaL_Reg lib[] = {
         {"colorFromHex", l_colorFromHex},
+        {"colorFromHsv", l_colorFromHsv},
         {NULL, NULL}
     };
     luaL_newlib(L, lib);
