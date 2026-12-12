@@ -589,6 +589,20 @@ RMP.BoxDrawing          = {
         "┼", -- Light vertical and horizontal cross (U+253C)
     },
     --- @type table
+    ThickBorder = {
+        "━",
+        "┃",
+        "┏",
+        "┓",
+        "┗",
+        "┛",
+        "┣",
+        "┫",
+        "┳",
+        "┻",
+        "╋",
+    },
+    --- @type table
     HeavyBorder = {
         -- Heavy border set (double-line)
         "═", -- Heavy horizontal line (U+2550)
