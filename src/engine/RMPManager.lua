@@ -964,6 +964,22 @@ end
 
 print = lognote
 
+function raymp.logerror(err)
+    logerror(err)
+end
+
+function raymp.lognote(err)
+    lognote(err)
+end
+
+function raymp.logwarn(err)
+    logwarn(err)
+end
+
+function raymp.logfatal(err)
+    logfatal(err, false)
+end
+
 -- The frame class is declared above the logging helpers, so hand it the pieces
 -- it needs for runtime window management (see window_runtime).
 window_runtime.warn = logwarn
